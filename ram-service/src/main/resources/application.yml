@@ -1,0 +1,63 @@
+server:
+  port: 8096
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-ram-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_ram}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# RAM specific configuration
+ram:
+  risk-matrix:
+    impact-levels: 5
+    probability-levels: 5
+  alerts:
+    high-risk-threshold: 15
+    critical-risk-threshold: 20
+  retention:
+    history-years: 5
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM RAM Service API
+    description: Risk Assessment Matrix - Epic 11
+    version: 8.1.0
+
+logging:
+  level:
+    root: INFO
+    com.epm.ram: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

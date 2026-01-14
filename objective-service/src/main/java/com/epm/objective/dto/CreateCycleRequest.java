@@ -1,0 +1,34 @@
+package com.epm.objective.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CreateCycleRequest {
+    private String name;
+    private String description;
+    private Integer year;
+    private String period;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private LocalDate definitionStartDate;
+    private LocalDate definitionEndDate;
+    private LocalDate midtermReviewDate;
+    private LocalDate finalReviewDate;
+    private UUID organizationId;
+    private UUID departmentId;
+    private Integer minObjectives;
+    private Integer maxObjectives;
+    private Boolean allowCascade;
+    private Boolean requireSmartValidation;
+    private Map<String, Object> settings;
+}

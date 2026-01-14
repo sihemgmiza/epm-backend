@@ -1,0 +1,340 @@
+version: '3.8'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Excellence Performance Management (EPM) - Docker Compose
+# Architecture Simplifiée v8.1
+# ═══════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────
+  # INFRASTRUCTURE
+  # ─────────────────────────────────────────────────────────────────────────
+  
+  postgres:
+    image: postgres:16-alpine
+    container_name: epm-postgres
+    environment:
+      POSTGRES_DB: epm
+      POSTGRES_USER: postgres2
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=fr_FR.UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres2 -d epm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - epm-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: epm-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - epm-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: epm-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - epm-network
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 1 - FONDATIONS
+  # ─────────────────────────────────────────────────────────────────────────
+
+  user-service:
+    image: epm/user-service:${VERSION:-8.1.0}
+    container_name: epm-user-service
+    build:
+      context: ../user-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+      SPRING_DATA_REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-your-256-bit-secret-key-here}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  competency-service:
+    image: epm/competency-service:${VERSION:-8.1.0}
+    container_name: epm-competency-service
+    build:
+      context: ../competency-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+      SPRING_DATA_REDIS_HOST: redis
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 2 - PROFILS & CARRIÈRES
+  # ─────────────────────────────────────────────────────────────────────────
+
+  career-service:
+    image: epm/career-service:${VERSION:-8.1.0}
+    container_name: epm-career-service
+    build:
+      context: ../career-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8086:8086"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 3 - ENTRETIENS & KEY PERSONS
+  # ─────────────────────────────────────────────────────────────────────────
+
+  interview-service:
+    image: epm/interview-service:${VERSION:-8.1.0}
+    container_name: epm-interview-service
+    build:
+      context: ../interview-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  objective-service:
+    image: epm/objective-service:${VERSION:-8.1.0}
+    container_name: epm-objective-service
+    build:
+      context: ../objective-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8087:8087"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 5 - WORKFLOWS & ÉVALUATIONS
+  # ─────────────────────────────────────────────────────────────────────────
+
+  workflow-service:
+    image: epm/workflow-service:${VERSION:-8.1.0}
+    container_name: epm-workflow-service
+    build:
+      context: ../workflow-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+      SPRING_DATA_REDIS_HOST: redis
+    ports:
+      - "8088:8088"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  evaluation-service:
+    image: epm/evaluation-service:${VERSION:-8.1.0}
+    container_name: epm-evaluation-service
+    build:
+      context: ../evaluation-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8090:8090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  promotion-service:
+    image: epm/promotion-service:${VERSION:-8.1.0}
+    container_name: epm-promotion-service
+    build:
+      context: ../promotion-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8091:8091"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 6 - PRODUCTION MONITORING
+  # ─────────────────────────────────────────────────────────────────────────
+
+  production-service:
+    image: epm/production-service:${VERSION:-8.1.0}
+    container_name: epm-production-service
+    build:
+      context: ../production-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8092:8092"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PHASE 7 - ANALYTICS
+  # ─────────────────────────────────────────────────────────────────────────
+
+  analytics-service:
+    image: epm/analytics-service:${VERSION:-8.1.0}
+    container_name: epm-analytics-service
+    build:
+      context: ../analytics-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/epm
+      SPRING_DATASOURCE_USERNAME: postgres2
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-epm_secret}
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # API GATEWAY
+  # ─────────────────────────────────────────────────────────────────────────
+
+  gateway:
+    image: epm/gateway:${VERSION:-8.1.0}
+    container_name: epm-gateway
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - competency-service
+    networks:
+      - epm-network
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────────────────────────────────
+# VOLUMES & NETWORKS
+# ─────────────────────────────────────────────────────────────────────────
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  minio_data:
+    driver: local
+
+networks:
+  epm-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

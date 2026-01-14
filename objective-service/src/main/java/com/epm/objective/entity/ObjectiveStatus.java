@@ -1,0 +1,5 @@
+package com.epm.objective.entity;
+
+public enum ObjectiveStatus {
+    DRAFT, PENDING_VALIDATION, VALIDATED, IN_PROGRESS, ON_TRACK, AT_RISK, BEHIND, COMPLETED, EXCEEDED, NOT_ACHIEVED, CANCELLED
+}

@@ -1,0 +1,115 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: epm-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 30s
+        pool:
+          type: elastic
+          max-idle-time: 20s
+          acquire-timeout: 45000
+      
+      # Circuit breaker configuration
+      resilience4j:
+        circuitbreaker:
+          instances:
+            default:
+              slidingWindowSize: 10
+              failureRateThreshold: 50
+              waitDurationInOpenState: 30s
+              permittedNumberOfCallsInHalfOpenState: 3
+              slowCallRateThreshold: 100
+              slowCallDurationThreshold: 2s
+
+  # Service discovery (if using Eureka)
+  # Uncomment below for Eureka-based discovery
+  # eureka:
+  #   client:
+  #     service-url:
+  #       defaultZone: http://localhost:8761/eureka/
+  #     register-with-eureka: true
+  #     fetch-registry: true
+
+# For standalone mode without service discovery
+# Define service URLs directly
+epm:
+  services:
+    user-service: http://localhost:8081
+    competency-service: http://localhost:8082
+    profile-service: http://localhost:8083
+    career-service: http://localhost:8084
+    interview-service: http://localhost:8085
+    talent-service: http://localhost:8086
+    objective-service: http://localhost:8087
+    pdi-service: http://localhost:8088
+    mobility-service: http://localhost:8089
+    review-service: http://localhost:8090
+    ram-service: http://localhost:8091
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:epm-secret-key-for-development-only-please-change-in-production}
+  expiration: 86400000  # 24 hours
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: when-authorized
+    gateway:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.epm.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: INFO
+    reactor.netty: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+---
+# Development profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.epm.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+
+---
+# Production profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+server:
+  ssl:
+    enabled: true
+    key-store: classpath:keystore.p12
+    key-store-password: ${SSL_KEYSTORE_PASSWORD}
+    key-store-type: PKCS12
+
+logging:
+  level:
+    root: WARN
+    com.epm.gateway: INFO

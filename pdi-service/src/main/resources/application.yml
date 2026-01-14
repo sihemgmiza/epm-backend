@@ -1,0 +1,60 @@
+server:
+  port: 8093
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-pdi-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_pdi}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# PDI specific configuration
+pdi:
+  rules:
+    max-actions-per-plan: 20
+    default-plan-duration-months: 12
+  training:
+    catalog-sync-cron: "0 0 2 * * *"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM PDI Service API
+    description: Personal Development Plans & Training - Epic 7
+    version: 8.1.0
+
+logging:
+  level:
+    root: INFO
+    com.epm.pdi: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

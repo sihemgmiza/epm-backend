@@ -1,0 +1,6 @@
+package com.epm.pdi.entity;
+
+public enum DevelopmentObjectiveType {
+    SKILL_ACQUISITION, SKILL_IMPROVEMENT, CERTIFICATION, ROLE_PREPARATION,
+    LEADERSHIP, TECHNICAL, SOFT_SKILL, PROJECT_DELIVERY
+}

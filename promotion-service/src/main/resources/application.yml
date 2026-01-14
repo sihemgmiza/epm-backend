@@ -1,0 +1,57 @@
+server:
+  port: 8091
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-promotion-service
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_promotion}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# Promotion specific configuration
+promotion:
+  rules:
+    max-competencies-with-gap: 5  # RG-PSL-04/05
+    min-gap-for-count: 2
+    history-retention-years: 10   # RG-PSL-09
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM Promotion Service API
+    description: Promotion Step Ladder - Epic 17
+    version: 8.1.0
+
+logging:
+  level:
+    root: INFO
+    com.epm.promotion: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

@@ -1,0 +1,68 @@
+server:
+  port: 8095
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-review-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_review}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 1800000
+
+# Review specific configuration
+review:
+  talent-review:
+    annual-review-month: 11
+    calibration-rounds: 3
+  succession:
+    max-successors-per-position: 5
+    readiness-levels: 3
+  nine-box:
+    auto-calculate: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM Review Service API
+    description: Talent Review & Succession Planning - Epic 10-14
+    version: 8.1.0
+
+logging:
+  level:
+    root: INFO
+    com.epm.review: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

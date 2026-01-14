@@ -1,0 +1,63 @@
+server:
+  port: 8090
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-evaluation-service
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_evaluation}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# Evaluation specific configuration
+evaluation:
+  defaults:
+    self-eval-deadline-days: 7
+    mgr-eval-deadline-days: 7
+    reminder-days-before: 3
+  
+  rules:
+    max-gap-for-alert: 2  # RG-COMP-03
+    skill-levels: 5       # RG-COMP-01
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM Evaluation Service API
+    description: Individual Matrix Evaluation - Epic 16
+    version: 8.1.0
+
+logging:
+  level:
+    root: INFO
+    com.epm.evaluation: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

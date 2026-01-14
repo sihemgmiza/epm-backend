@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.epm</groupId>
+        <artifactId>epm-backend</artifactId>
+        <version>8.1.0</version>
+    </parent>
+
+    <artifactId>evaluation-service</artifactId>
+    <packaging>jar</packaging>
+
+    <name>EPM Evaluation Service</name>
+    <description>Individual Matrix Evaluation Service - Epic 16: Évaluation Matrice Individuelle</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.epm</groupId>
+            <artifactId>epm-common</artifactId>
+        </dependency>
+        
+        <!-- PDF Generation for exports -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>itext7-core</artifactId>
+            <version>8.0.2</version>
+            <type>pom</type>
+        </dependency>
+        
+        <!-- Excel Generation -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.5</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

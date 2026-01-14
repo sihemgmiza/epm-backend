@@ -1,0 +1,112 @@
+server:
+  port: 8088
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-workflow-service
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_workflow}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+    show-sql: ${SHOW_SQL:false}
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+  
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300000 # 5 minutes
+
+# Workflow specific configuration
+workflow:
+  defaults:
+    deadline-days: 30
+    reminder-days-before: 3
+    escalation-days: 7
+    max-levels: 3
+  
+  jobs:
+    reminder-cron: "0 0 8 * * MON-FRI"  # 8h every weekday
+    escalation-cron: "0 0 9 * * MON-FRI" # 9h every weekday
+    cleanup-cron: "0 0 1 * * *"          # 1h every day
+  
+  audit:
+    retention-years: 10
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  info:
+    title: EPM Workflow Service API
+    description: |
+      Workflow Engine for Excellence Performance Management
+      Epic 15 - Workflow & Historique Matrices
+    version: 8.1.0
+    contact:
+      name: EPM Team
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.epm.workflow: DEBUG
+    org.hibernate.SQL: ${SHOW_SQL:WARN}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${SHOW_SQL:WARN}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Info
+info:
+  app:
+    name: EPM Workflow Service
+    description: Workflow Engine for validation processes
+    version: 8.1.0
+    epic: Epic 15 - Workflow & Historique Matrices

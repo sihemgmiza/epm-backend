@@ -1,0 +1,80 @@
+server:
+  port: 8084
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: epm-analytics-service
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:epm_analytics}
+    username: ${DB_USERNAME:postgres2}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 25
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  
+  cache:
+    type: simple
+    # Disabled Redis caching - using in-memory cache instead
+    # To re-enable Redis:
+    # type: redis
+    # redis:
+    #   time-to-live: 300000 # 5 minutes
+
+# Analytics specific configuration
+analytics:
+  cache:
+    dashboard-ttl: 300  # 5 minutes
+    trends-ttl: 3600    # 1 hour
+    reports-ttl: 86400  # 24 hours
+  
+  rules:
+    max-comparison-employees: 5  # RG-DTE-05
+    default-trend-months: 12
+  
+  reports:
+    storage-path: ${REPORTS_PATH:/tmp/epm-reports}
+    retention-days: 30
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: EPM Analytics Service API
+    description: Analytics & Reporting - Epic 8
+    version: 8.1.0
+
+epm:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:myVeryLongAndSecureSecretKeyThatIsAtLeast256BitsLong!@#$%}
+      expiration-minutes: 60
+      refresh-expiration-days: 30
+
+logging:
+  level:
+    root: INFO
+    com.epm.analytics: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

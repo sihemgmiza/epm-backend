@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/home/sihem/.jdks/corretto-21.0.5/bin/java:*)",
+      "Bash(mkdir:*)",
+      "Bash(curl:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ./mvnw clean install:*)",
+      "Bash(cat:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ./mvnw clean compile:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ./mvnw compile:*)",
+      "Bash(ls:*)",
+      "Bash(for module in analytics career competency evaluation interview mobility objective pdi production profile promotion ram review talent workflow)",
+      "Bash(do echo '=== $module-service ===' find /home/sihem/Downloads/epm-backend/$module-service/src/main/java -name *.java)",
+      "Bash(find:*)",
+      "Bash(for:*)",
+      "Bash(done)",
+      "Bash(wc:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 javac:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ./mvnw dependency:resolve:*)",
+      "Bash(grep:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ./mvnw:*)",
+      "Bash(do echo \"Testing $module...\")",
+      "Bash(do echo \"  ✓ $module\")",
+      "Bash(do echo \"  ✗ $module\")",
+      "Bash(do echo \"  ✓ $m\")",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ../mvnw clean compile:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ../mvnw compile:*)",
+      "Bash(xargs -I {} sh -c 'echo \"\"\"\"=== {} ===\"\"\"\" && cat \"\"\"\"{}\"\"\"\" | head -30')",
+      "Bash(PGPASSWORD=postgres psql:*)",
+      "Bash(docker ps:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ../mvnw spring-boot:run:*)",
+      "Bash(JAVA_HOME=/home/sihem/.jdks/corretto-21.0.5 ../mvnw clean install:*)",
+      "Bash(test:*)",
+      "Bash(git init:*)",
+      "Bash(git config:*)",
+      "Bash(git remote add:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

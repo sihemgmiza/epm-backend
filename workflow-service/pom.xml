@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.epm</groupId>
+        <artifactId>epm-backend</artifactId>
+        <version>8.1.0</version>
+    </parent>
+
+    <artifactId>workflow-service</artifactId>
+    <packaging>jar</packaging>
+
+    <name>EPM Workflow Engine</name>
+    <description>Workflow Engine for EPM - Epic 15: Workflow &amp; Historique Matrices</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.epm</groupId>
+            <artifactId>epm-common</artifactId>
+        </dependency>
+        
+        <!-- Spring State Machine for Workflow -->
+        <dependency>
+            <groupId>org.springframework.statemachine</groupId>
+            <artifactId>spring-statemachine-starter</artifactId>
+            <version>4.0.0</version>
+        </dependency>
+        
+        <!-- Quartz Scheduler for delayed jobs -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-quartz</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
